@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instant Soundboard</title>
+  <style>
+    :root {
+      --bg-color: #f4f4f6;
+      --nav-bg: #22252a;
+      --text-dark: #222;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+    }
+
+    /* Navigation */
+    header {
+      background-color: var(--nav-bg);
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ff4757;
+    }
+
+    .logo span {
+      color: #ffffff;
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 450px;
+      display: flex;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    /* Kategorien-Leiste */
+    .categories {
+      background: #ffffff;
+      padding: 12px 25px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .cat-btn {
+      background: #eee;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .cat-btn:hover, .cat-btn.active {
+      background: #ff4757;
+      color: white;
+    }
+
+    /* Hauptbereich & Grid */
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+      color: #444;
+    }
+
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 25px;
+    }
+
+    /* Einzelne Sound-Karte */
+    .sound-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px 12px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      transition: transform 0.15s;
+    }
+
+    .sound-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Der typische 3D-Instant-Button */
+    .instant-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      margin-bottom: 14px;
+      transition: transform 0.08s, box-shadow 0.08s;
+      outline: none;
+    }
+
+    .instant-btn:active, .instant-btn.playing {
+      transform: translateY(5px);
+    }
+
+    .sound-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    /* Aktions-Icons (Favorit & Kopieren) */
+    .card-actions {
+      display: flex;
+      gap: 15px;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: #888;
+      transition: color 0.2s, transform 0.1s;
+    }
+
+    .action-btn:hover {
+      color: #222;
+      transform: scale(1.15);
+    }
+
+    .action-btn.fav-active {
+      color: #ff4757;
+    }
+
+    /* Toast Benachrichtigung */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #22252a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">My<span>Soundboard</span></div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Sounds durchsuchen...">
+    </div>
+  </header>
+
+  <nav class="categories" id="categoryBar">
+    <button class="cat-btn active" data-cat="Alle">Alle</button>
+    <button class="cat-btn" data-cat="Favoriten">❤️ Favoriten</button>
+    <button class="cat-btn" data-cat="Memes">Memes</button>
+    <button class="cat-btn" data-cat="Games">Games</button>
+    <button class="cat-btn" data-cat="Sound Effects">Sound Effects</button>
+    <button class="cat-btn" data-cat="Reactions">Reactions</button>
+  </nav>
+
+  <main>
+    <h2 class="section-title" id="sectionTitle">Trending Sounds</h2>
+    <div class="sound-grid" id="soundGrid"></div>
+  </main>
+
+  <div id="toast">Link kopiert!</div>
+
+  <script>
+    // Beispieldaten (du kannst hier eigene mp3-URLs unter 'audioUrl' eintragen)
+    const sounds = [
+      { id: 1, title: "Vine Boom", category: "Memes", color: "#ff4757", shadow: "#b32430", freq: 90, type: "sine" },
+      { id: 2, title: "Anime Wow", category: "Reactions", color: "#ff6b81", shadow: "#b83b4d", freq: 520, type: "triangle" },
+      { id: 3, title: "Among Us Role", category: "Games", color: "#1e90ff", shadow: "#10569c", freq: 340, type: "sawtooth" },
+      { id: 4, title: "Metal Pipe", category: "Sound Effects", color: "#747d8c", shadow: "#434952", freq: 880, type: "square" },
+      { id: 5, title: "Bruh Sound", category: "Memes", color: "#ffa502", shadow: "#b37400", freq: 140, type: "sawtooth" },
+      { id: 6, title: "Ding Effect", category: "Sound Effects", color: "#2ed573", shadow: "#1b8a48", freq: 1046, type: "sine" },
+      { id: 7, title: "Alert Sound", category: "Games", color: "#eccc68", shadow: "#a68c3a", freq: 660, type: "square" },
+      { id: 8, title: "Shocked!", category: "Reactions", color: "#a55eea", shadow: "#69329e", freq: 440, type: "triangle" }
+    ];
+
+    let favorites = JSON.parse(localStorage.getItem('soundFavs')) || [];
+    let currentCategory = "Alle";
+    let searchQuery = "";
+
+    const grid = document.getElementById('soundGrid');
+    const searchInput = document.getElementById('searchInput');
+    const categoryBar = document.getElementById('categoryBar');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const toast = document.getElementById('toast');
+
+    // Web Audio API für sofortige Test-Sounds ohne externe Dateien
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(sound, btnElement) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // Visuelles Feedback
+      btnElement.classList.add('playing');
+      setTimeout(() => btnElement.classList.remove('playing'), 200);
+
+      // Falls du echte MP3s nutzen willst:
+      // if (sound.audioUrl) { new Audio(sound.audioUrl).play(); return; }
+
+      // Synthetischer Demo-Ton
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = sound.type;
+      osc.frequency.setValueAtTime(sound.freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(sound.freq * 0.5, audioCtx.currentTime + 0.35);
+
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(favId => favId !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('soundFavs', JSON.stringify(favorites));
+      renderSounds();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function renderSounds() {
+      grid.innerHTML = '';
+
+      const filtered = sounds.filter(s => {
+        const matchesCat =
+          currentCategory === "Alle" ||
+          (currentCategory === "Favoriten" && favorites.includes(s.id)) ||
+          s.category === currentCategory;
+
+        const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color:#777;">Keine Sounds gefunden.</p>';
+        return;
+      }
+
+      filtered.forEach(sound => {
+        const isFav = favorites.includes(sound.id);
+        const card = document.createElement('div');
+        card.className = 'sound-card';
+
+        const btn = document.createElement('button');
+        btn.className = 'instant-btn';
+        btn.style.backgroundColor = sound.color;
+        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.2)`;
+        btn.onclick = () => playSound(sound, btn);
+
+        const title = document.createElement('div');
+        title.className = 'sound-title';
+        title.textContent = sound.title;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const favBtn = document.createElement('button');
+        favBtn.className = `action-btn ${isFav ? 'fav-active' : ''}`;
+        favBtn.innerHTML = isFav ? '♥' : '♡';
+        favBtn.title = "Zu Favoriten hinzufügen";
+        favBtn.onclick = () => toggleFavorite(sound.id);
+
+        const shareBtn = document.createElement('button');
+        shareBtn.className = 'action-btn';
+        shareBtn.innerHTML = '🔗';
+        shareBtn.title = "Link kopieren";
+        shareBtn.onclick = () => {
+          navigator.clipboard?.writeText(window.location.href + '#sound-' + sound.id);
+          showToast(`Link zu "${sound.title}" kopiert!`);
+        };
+
+
