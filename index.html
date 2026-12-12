@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QuickFSX - Instant Soundboard</title>
+  <title>Quick SFX - Instant Soundboard</title>
   <style>
     :root {
       --bg-color: #f4f4f6;
@@ -216,7 +216,7 @@
 <body>
 
   <header>
-    <a href="/" class="logo" id="logoLink">Quick<span>FSX</span></a>
+    <a href="/" class="logo" id="logoLink">Quick <span>SFX</span></a>
     <nav class="nav-links" id="topNavLinks">
       <a href="/">Home</a>
       <a href="https://philippweb.vercel.app">PhilippWeb</a>
@@ -224,10 +224,10 @@
   </header>
 
   <nav class="categories" id="categoryBar">
-    <a href="/category/memes" class="cat-btn" data-cat="Memes">Memes</a>
-    <a href="/category/games" class="cat-btn" data-cat="Games">Games</a>
-    <a href="/category/sound-effects" class="cat-btn" data-cat="Sound Effects">Sound Effects</a>
-    <a href="/category/reactions" class="cat-btn" data-cat="Reactions">Reactions</a>
+    <a href="/sounds/category/memes" class="cat-btn" data-cat="Memes">Memes</a>
+    <a href="/sounds/category/games" class="cat-btn" data-cat="Games">Games</a>
+    <a href="/sounds/category/sound-effects" class="cat-btn" data-cat="Sound Effects">Sound Effects</a>
+    <a href="/sounds/category/reactions" class="cat-btn" data-cat="Reactions">Reactions</a>
   </nav>
 
   <main>
@@ -238,21 +238,19 @@
   <div id="toast">Link kopiert!</div>
 
   <script>
-    const BASE_URL = "https://quickfsx.vercel.app";
+    const BASE_URL = "https://quicksfx.vercel.app";
 
-    // Hier kannst du alle Weiterleitungen zentral und leicht anpassen:
-    // - Kategorie-Ziele über den Kategorienamen (z.B. "Memes", "Games", ...)
-    // - Einzelne Sound-Knöpfe optional über ihre id (z.B. 1: "/sounds/vine-boom")
+    // Hier kannst du alle Weiterleitungen zentral anpassen:
     const REDIRECTS = {
-      defaultCategory: (slug) => `/category/${slug}`,
+      defaultCategory: (slug) => `/sounds/category/${slug}`,
       categories: {
-        "Memes": "/category/memes",
-        "Games": "/category/games",
-        "Sound Effects": "/category/sound-effects",
-        "Reactions": "/category/reactions"
+        "Memes": "/sounds/category/memes",
+        "Games": "/sounds/category/games",
+        "Sound Effects": "/sounds/category/sound-effects",
+        "Reactions": "/sounds/category/reactions"
       },
       sounds: {
-        // Beispiel: 1: "/subpage/vine-boom",
+        // Optional pro Sound-ID überschreiben, z. B.: 1: "/sounds/vine-boom"
       }
     };
 
@@ -263,157 +261,4 @@
       { id: 4, title: "Metal Pipe", category: "Sound Effects", color: "#747d8c", shadow: "#434952", freq: 880, type: "square" },
       { id: 5, title: "Bruh Sound", category: "Memes", color: "#ffa502", shadow: "#b37400", freq: 140, type: "sawtooth" },
       { id: 6, title: "Ding Effect", category: "Sound Effects", color: "#2ed573", shadow: "#1b8a48", freq: 1046, type: "sine" },
-      { id: 7, title: "Alert Sound", category: "Games", color: "#eccc68", shadow: "#a68c3a", freq: 660, type: "square" },
-      { id: 8, title: "Shocked!", category: "Reactions", color: "#a55eea", shadow: "#69329e", freq: 440, type: "triangle" }
-    ];
-
-    let currentCategory = null;
-
-    const grid = document.getElementById('soundGrid');
-    const sectionTitle = document.getElementById('sectionTitle');
-    const toast = document.getElementById('toast');
-
-    function slugify(text) {
-      return text.toLowerCase().trim().replace(/\s+/g, '-');
-    }
-
-    function getCategoryTarget(category) {
-      return REDIRECTS.categories[category] || REDIRECTS.defaultCategory(slugify(category));
-    }
-
-    function getSoundTarget(sound) {
-      return REDIRECTS.sounds[sound.id] || getCategoryTarget(sound.category);
-    }
-
-    function redirectTo(target) {
-      window.location.href = target;
-    }
-
-    function syncCategoryLinks() {
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const cat = btn.dataset.cat;
-        if (cat) {
-          btn.href = getCategoryTarget(cat);
-        }
-      });
-    }
-
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
-    function renderSounds() {
-      grid.innerHTML = "";
-
-      if (!currentCategory) {
-        sectionTitle.textContent = "";
-        return;
-      }
-
-      const filtered = sounds.filter(s => s.category === currentCategory);
-
-      filtered.forEach(sound => {
-        const card = document.createElement('div');
-        card.className = 'sound-card';
-
-        const btn = document.createElement('button');
-        btn.className = 'instant-btn';
-        btn.style.backgroundColor = sound.color;
-        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
-        btn.setAttribute('aria-label', sound.title);
-
-        btn.addEventListener('mousedown', () => {
-          btn.style.boxShadow = `0 1px 0 ${sound.shadow}, 0 3px 6px rgba(0,0,0,0.2)`;
-        });
-        btn.addEventListener('mouseup', () => {
-          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
-        });
-        btn.addEventListener('mouseleave', () => {
-          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
-        });
-        btn.addEventListener('click', () => {
-          btn.classList.add('playing');
-          redirectTo(getSoundTarget(sound));
-        });
-
-        const title = document.createElement('div');
-        title.className = 'sound-title';
-        title.textContent = sound.title;
-
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'action-btn';
-        copyBtn.title = 'Kategorie-Link kopieren';
-        copyBtn.textContent = '🔗';
-        copyBtn.addEventListener('click', () => {
-          const target = getCategoryTarget(sound.category);
-          const shareUrl = target.startsWith('http') ? target : `${BASE_URL}${target}`;
-          navigator.clipboard.writeText(shareUrl).then(() => {
-            showToast(`Link kopiert: ${shareUrl}`);
-          });
-        });
-
-        actions.appendChild(copyBtn);
-        card.appendChild(btn);
-        card.appendChild(title);
-        card.appendChild(actions);
-        grid.appendChild(card);
-      });
-    }
-
-    function loadCategoryFromURL() {
-      const path = window.location.pathname.replace(/\/+$/, '') || '/';
-
-      const matchingBtn = Array.from(document.querySelectorAll('.cat-btn')).find(btn => {
-        const target = getCategoryTarget(btn.dataset.cat);
-        try {
-          const targetPath = new URL(target, BASE_URL).pathname.replace(/\/+$/, '') || '/';
-          return targetPath === path;
-        } catch {
-          return false;
-        }
-      });
-
-      if (matchingBtn) {
-        currentCategory = matchingBtn.dataset.cat;
-        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-        matchingBtn.classList.add('active');
-        sectionTitle.textContent = currentCategory;
-        return;
-      }
-
-      if (path.startsWith('/category/')) {
-        const slug = path.replace('/category/', '').toLowerCase();
-        const fallbackBtn = Array.from(document.querySelectorAll('.cat-btn'))
-          .find(btn => slugify(btn.dataset.cat) === slug);
-
-        if (fallbackBtn) {
-          currentCategory = fallbackBtn.dataset.cat;
-          document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-          fallbackBtn.classList.add('active');
-          sectionTitle.textContent = currentCategory;
-          return;
-        }
-      }
-
-      currentCategory = null;
-      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-      sectionTitle.textContent = "";
-    }
-
-    window.addEventListener('popstate', () => {
-      loadCategoryFromURL();
-      renderSounds();
-    });
-
-    syncCategoryLinks();
-    loadCategoryFromURL();
-    renderSounds();
-  </script>
-
-</body>
-</html>
+      { id:
