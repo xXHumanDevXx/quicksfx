@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QuickSFX - Instant Soundboard</title>
+  <title>QuickFSX - Instant Soundboard</title>
   <style>
     :root {
       --bg-color: #f4f4f6;
@@ -216,7 +216,7 @@
 <body>
 
   <header>
-    <a href="/" class="logo" id="logoLink">Quick<span>SFX</span></a>
+    <a href="/" class="logo" id="logoLink">Quick<span>FSX</span></a>
     <nav class="nav-links" id="topNavLinks">
       <a href="/">Home</a>
       <a href="https://philippweb.vercel.app">PhilippWeb</a>
@@ -240,6 +240,22 @@
   <script>
     const BASE_URL = "https://quickfsx.vercel.app";
 
+    // Hier kannst du alle Weiterleitungen zentral und leicht anpassen:
+    // - Kategorie-Ziele über den Kategorienamen (z.B. "Memes", "Games", ...)
+    // - Einzelne Sound-Knöpfe optional über ihre id (z.B. 1: "/sounds/vine-boom")
+    const REDIRECTS = {
+      defaultCategory: (slug) => `/category/${slug}`,
+      categories: {
+        "Memes": "/category/memes",
+        "Games": "/category/games",
+        "Sound Effects": "/category/sound-effects",
+        "Reactions": "/category/reactions"
+      },
+      sounds: {
+        // Beispiel: 1: "/subpage/vine-boom",
+      }
+    };
+
     const sounds = [
       { id: 1, title: "Vine Boom", category: "Memes", color: "#ff4757", shadow: "#b32430", freq: 90, type: "sine" },
       { id: 2, title: "Anime Wow", category: "Reactions", color: "#ff6b81", shadow: "#b83b4d", freq: 520, type: "triangle" },
@@ -256,81 +272,47 @@
     const grid = document.getElementById('soundGrid');
     const sectionTitle = document.getElementById('sectionTitle');
     const toast = document.getElementById('toast');
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     function slugify(text) {
       return text.toLowerCase().trim().replace(/\s+/g, '-');
     }
 
-    function playSound(sound, btnElement) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+    function getCategoryTarget(category) {
+      return REDIRECTS.categories[category] || REDIRECTS.defaultCategory(slugify(category));
+    }
 
-      btnElement.classList.add('playing');
-      setTimeout(() => btnElement.classList.remove('playing'), 200);
+    function getSoundTarget(sound) {
+      return REDIRECTS.sounds[sound.id] || getCategoryTarget(sound.category);
+    }
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = sound.type;
-      osc.frequency.setValueAtTime(sound.freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(sound.freq * 0.5, audioCtx.currentTime + 0.35);
+    function redirectTo(target) {
+      window.location.href = target;
+    }
 
-      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.35);
+    function syncCategoryLinks() {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const cat = btn.dataset.cat;
+        if (cat) {
+          btn.href = getCategoryTarget(cat);
+        }
+      });
     }
 
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2000);
-    }
-
-    function updateActiveLinks() {
-      document.querySelectorAll('[data-cat]').forEach(el => {
-        el.classList.toggle('active', el.dataset.cat === currentCategory);
-      });
-    }
-
-    function syncFromURL() {
-      const path = window.location.pathname;
-      if (path.startsWith('/category/')) {
-        const slug = path.replace('/category/', '').replace(/\/$/, '').toLowerCase();
-        const match = Array.from(document.querySelectorAll('[data-cat]'))
-          .find(el => slugify(el.dataset.cat) === slug);
-
-        if (match) {
-          currentCategory = match.dataset.cat;
-          sectionTitle.textContent = currentCategory;
-          updateActiveLinks();
-          renderSounds();
-          return;
-        }
-      }
-      currentCategory = null;
-      sectionTitle.textContent = "";
-      updateActiveLinks();
-      renderSounds();
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function renderSounds() {
-      grid.innerHTML = '';
+      grid.innerHTML = "";
 
       if (!currentCategory) {
+        sectionTitle.textContent = "";
         return;
       }
 
       const filtered = sounds.filter(s => s.category === currentCategory);
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<p style="color:#777;">Keine Sounds gefunden.</p>';
-        return;
-      }
 
       filtered.forEach(sound => {
         const card = document.createElement('div');
@@ -339,8 +321,22 @@
         const btn = document.createElement('button');
         btn.className = 'instant-btn';
         btn.style.backgroundColor = sound.color;
-        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.2)`;
-        btn.onclick = () => playSound(sound, btn);
+        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        btn.setAttribute('aria-label', sound.title);
+
+        btn.addEventListener('mousedown', () => {
+          btn.style.boxShadow = `0 1px 0 ${sound.shadow}, 0 3px 6px rgba(0,0,0,0.2)`;
+        });
+        btn.addEventListener('mouseup', () => {
+          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        });
+        btn.addEventListener('click', () => {
+          btn.classList.add('playing');
+          redirectTo(getSoundTarget(sound));
+        });
 
         const title = document.createElement('div');
         title.className = 'sound-title';
@@ -349,41 +345,75 @@
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
-        const shareBtn = document.createElement('button');
-        shareBtn.className = 'action-btn';
-        shareBtn.innerHTML = '🔗';
-        shareBtn.title = "Link kopieren";
-        shareBtn.onclick = () => {
-          const shareUrl = `${BASE_URL}/category/${slugify(sound.category)}/sound-${sound.id}`;
-          navigator.clipboard?.writeText(shareUrl);
-          showToast(`Link zu "${sound.title}" kopiert!`);
-        };
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'action-btn';
+        copyBtn.title = 'Kategorie-Link kopieren';
+        copyBtn.textContent = '🔗';
+        copyBtn.addEventListener('click', () => {
+          const target = getCategoryTarget(sound.category);
+          const shareUrl = target.startsWith('http') ? target : `${BASE_URL}${target}`;
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast(`Link kopiert: ${shareUrl}`);
+          });
+        });
 
-        actions.appendChild(shareBtn);
-
+        actions.appendChild(copyBtn);
         card.appendChild(btn);
         card.appendChild(title);
         card.appendChild(actions);
-
         grid.appendChild(card);
       });
     }
 
-    // Redirect auf /category/<slug> beim Klick auf einen Kategorie-Button
-    document.addEventListener('click', (e) => {
-      const link = e.target.closest('[data-cat]');
-      if (link) {
-        e.preventDefault();
-        window.location.href = `${BASE_URL}/category/${slugify(link.dataset.cat)}`;
+    function loadCategoryFromURL() {
+      const path = window.location.pathname.replace(/\/+$/, '') || '/';
+
+      const matchingBtn = Array.from(document.querySelectorAll('.cat-btn')).find(btn => {
+        const target = getCategoryTarget(btn.dataset.cat);
+        try {
+          const targetPath = new URL(target, BASE_URL).pathname.replace(/\/+$/, '') || '/';
+          return targetPath === path;
+        } catch {
+          return false;
+        }
+      });
+
+      if (matchingBtn) {
+        currentCategory = matchingBtn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+        matchingBtn.classList.add('active');
+        sectionTitle.textContent = currentCategory;
+        return;
       }
+
+      if (path.startsWith('/category/')) {
+        const slug = path.replace('/category/', '').toLowerCase();
+        const fallbackBtn = Array.from(document.querySelectorAll('.cat-btn'))
+          .find(btn => slugify(btn.dataset.cat) === slug);
+
+        if (fallbackBtn) {
+          currentCategory = fallbackBtn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+          fallbackBtn.classList.add('active');
+          sectionTitle.textContent = currentCategory;
+          return;
+        }
+      }
+
+      currentCategory = null;
+      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+      sectionTitle.textContent = "";
+    }
+
+    window.addEventListener('popstate', () => {
+      loadCategoryFromURL();
+      renderSounds();
     });
 
-    document.getElementById('logoLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      window.location.href = `${BASE_URL}/`;
-    });
-
-    syncFromURL();
+    syncCategoryLinks();
+    loadCategoryFromURL();
+    renderSounds();
   </script>
+
 </body>
 </html>
