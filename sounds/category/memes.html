@@ -3,39 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QuickSFX - PhilippWeb Soundboard</title>
+  <title>Quick SFX - Memes Soundboard</title>
 
   <!-- Script Loaders -->
   <script src="../assets/code/soundboard-function.js" defer></script>
 
-  <!-- Audio Soundboard Loader - Du bist gut genug -->
-  <audio id="sound1" src="../assets/sounds/du-bist-gut-genug-ringtone_uaLN2Cm.mp3"></audio>
   <!-- Audio Soundboard Loader - Dry Fart -->
   <audio id="sound2" src="../assets/sounds/dry-fart.mp3"></audio>
   <!-- Audio Soundboard Loader - Indian Song -->
   <audio id="sound3" src="../assets/sounds/indian-song.mp3"></audio>
-  <!-- Audio Soundboard Loader - Fortnite Death -->
-  <audio id="sound4" src="../assets/sounds/fortnite-death.mp3"></audio>
-  <!-- Audio Soundboard Loader - Kann es sein -->
-  <audio id="sound5" src="../assets/sounds/kann-es-sein.mp3"></audio>
   <!-- Audio Soundboard Loader - Käsiger Michael -->
   <audio id="sound6" src="../assets/sounds/kasiger-michael.mp3"></audio>
-  <!-- Audio Soundboard Loader - Lego Breaking -->
-  <audio id="sound7" src="../assets/sounds/lego-breaking.mp3"></audio>
-  <!-- Audio Soundboard Loader - Lego Yoda Death -->
-  <audio id="sound8" src="../assets/sounds/lego-yoda-death-sound-effect.mp3"></audio>
-  <!-- Audio Soundboard Loader - Verückter Vogel -->
-  <audio id="sound9" src="../assets/sounds/michael_new.mp3"></audio>
-  <!-- Audio Soundboard Loader - Pump Shotgun -->
-  <audio id="sound10" src="../assets/sounds/pump-shotgun-fortnite-loud.mp3"></audio>
-  <!-- Audio Soundboard Loader - Smoke Cobwell -->
-  <audio id="sound11" src="../assets/sounds/smoke-cowbell-cult-phonk.mp3"></audio>
   <!-- Audio Soundboard Loader - Verity Edit -->
   <audio id="sound12" src="../assets/sounds/verity-edit.mp3"></audio>
-  <!-- Audio Soundboard Loader - Yara Yara Phonk -->
-  <audio id="sound13" src="../assets/sounds/yara-yara-phonk.mp3"></audio>
-  <!-- Audio Soundboard Loader - Süüü Alarm -->
-  <audio id="sound14" src="../assets/sounds/suuuu-alarm.mp3"></audio>
 
   <style>
     :root {
@@ -186,7 +166,7 @@
       font-size: 0.85rem;
     }
 
-    /* Hauptbereich & Grid */
+    /* Hauptbereich */
     main {
       max-width: 1200px;
       width: 100%;
@@ -201,117 +181,64 @@
       color: #444;
     }
 
-    .sound-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 25px;
+    /* Button-Layout aus deiner Vorlage */
+    .meme-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-content: flex-start;
     }
 
-    /* Einzelne Sound-Karte */
-    .sound-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 20px 12px 15px;
+    .meme-btn {
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
-      transition: transform 0.15s;
-    }
-
-    .sound-card:hover {
-      transform: translateY(-3px);
-    }
-
-    /* Runder 3D-Button mit echtem Bild */
-    .instant-btn {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      border: 3px solid #ffffff;
-      padding: 0;
-      overflow: hidden;
-      cursor: pointer;
-      position: relative;
-      margin-bottom: 14px;
-      transition: transform 0.08s, box-shadow 0.08s;
-      outline: none;
-      background-color: #eceef2;
-    }
-
-    .instant-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
-
-    .instant-btn:active, .instant-btn.playing {
-      transform: translateY(5px);
-    }
-
-    .sound-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-      min-height: 38px;
-      display: flex;
-      align-items: center;
       justify-content: center;
+      width: 150px;
+      height: 150px;
+      border-radius: 15px;
+      border: 1px solid #000000;
+      background: #ffffff;
+      padding: 8px;
+      outline: none;
+      transition: transform 0.08s ease;
+    }
+
+    /* Kein Hintergrund-Hover auf den Buttons */
+    .meme-btn img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 5px;
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    .meme-btn span {
+      text-align: center;
+      font-weight: bold;
+      font-size: 12px;
+      color: #111111;
+      line-height: 1.25;
       word-break: break-word;
     }
 
-    .card-actions {
-      display: flex;
-      gap: 15px;
-      border-top: 1px solid #f0f0f0;
-      padding-top: 10px;
-      width: 100%;
-      justify-content: center;
+    .meme-btn:active, .meme-btn.playing {
+      transform: translateY(2px);
     }
 
-    .action-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 1.1rem;
-      color: #888;
-      transition: color 0.2s, transform 0.1s;
-    }
-
-    .action-btn:hover {
-      color: #222;
-      transform: scale(1.15);
-    }
-
-    /* Toast Benachrichtigung */
-    #toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #22252a;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s;
-    }
-
-    #toast.show {
-      opacity: 1;
+    .meme-btn:active img, .meme-btn.playing img {
+      transform: scale(0.9);
     }
   </style>
 </head>
 <body>
 
   <header>
-    <a href="/" class="logo" id="logoLink">Quick<span>SFX</span></a>
+    <a href="https://quicksfx.vercel.app/" class="logo" id="logoLink">Quick <span>SFX</span></a>
     <nav class="nav-links" id="topNavLinks">
-      <a href="/">Home</a>
+      <a href="https://quicksfx.vercel.app/">Home</a>
       <a href="https://philippweb.vercel.app">PhilippWeb</a>
       <a href="showcase/download.html">Download</a>
     </nav>
@@ -319,11 +246,10 @@
 
   <div class="subbar">
     <nav class="categories" id="categoryBar">
-      <button type="button" class="cat-btn active" data-cat="All">Alle Sounds</button>
-      <button type="button" class="cat-btn" data-cat="Memes">Memes</button>
-      <button type="button" class="cat-btn" data-cat="Games">Games</button>
-      <button type="button" class="cat-btn" data-cat="Sound Effects">Sound Effects</button>
-      <button type="button" class="cat-btn" data-cat="Reactions">Reactions</button>
+      <a href="https://quicksfx.vercel.app/sounds/category/memes" class="cat-btn active" data-cat="Memes">Memes</a>
+      <a href="https://quicksfx.vercel.app/sounds/category/games" class="cat-btn" data-cat="Games">Games</a>
+      <a href="https://quicksfx.vercel.app/sounds/category/sound-effects" class="cat-btn" data-cat="Sound Effects">Sound Effects</a>
+      <a href="https://quicksfx.vercel.app/sounnds/reactions" class="cat-btn" data-cat="Reactions">Reactions</a>
     </nav>
 
     <div class="controls-bar">
@@ -335,42 +261,33 @@
   </div>
 
   <main>
-    <h2 class="section-title" id="sectionTitle">Alle Sounds</h2>
-    <div class="sound-grid" id="soundGrid"></div>
+    <h2 class="section-title" id="sectionTitle">Memes</h2>
+
+    <div class="meme-grid" id="memeGrid">
+      <button type="button" class="meme-btn" onclick="triggerMemeSound('sound2', this)">
+        <img src="../assets/icons/soundboard/placeholder.png" alt="Dry Fart" />
+        <span>Dry Fart</span>
+      </button>
+
+      <button type="button" class="meme-btn" onclick="triggerMemeSound('sound3', this)">
+        <img src="../assets/icons/soundboard/placeholder.png" alt="Indian Song" />
+        <span>Indian Song</span>
+      </button>
+
+      <button type="button" class="meme-btn" onclick="triggerMemeSound('sound6', this)">
+        <img src="../assets/icons/soundboard/egg.png" alt="Käsiger Michael" />
+        <span>Käsiger Michael</span>
+      </button>
+
+      <button type="button" class="meme-btn" onclick="triggerMemeSound('sound12', this)">
+        <img src="../assets/icons/soundboard/verity.png" alt="Verity Edit" />
+        <span>Verity Edit</span>
+      </button>
+    </div>
   </main>
 
-  <div id="toast">Link kopiert!</div>
-
   <script>
-    const BASE_URL = "https://quickfsx.vercel.app";
-
-    const sounds = [
-      { audioId: "sound1", title: "Du bist gut genug!", category: "Reactions", shadow: "#b32430", image: "../assets/icons/soundboard/placeholder.png" },
-      { audioId: "sound2", title: "Dry Fart", category: "Memes", shadow: "#b37400", image: "../assets/icons/soundboard/placeholder.png" },
-      { audioId: "sound3", title: "Indian Song", category: "Memes", shadow: "#1b8a48", image: "../assets/icons/soundboard/placeholder.png" },
-      { audioId: "sound4", title: "Fortnite Death", category: "Games", shadow: "#10569c", image: "../assets/icons/soundboard/fortnite.png" },
-      { audioId: "sound5", title: "Kann es sein das du dumm bist?", category: "Reactions", shadow: "#69329e", image: "../assets/icons/soundboard/placeholder.png" },
-      { audioId: "sound6", title: "Käsiger Michael", category: "Memes", shadow: "#b83b4d", image: "../assets/icons/soundboard/egg.png" },
-      { audioId: "sound7", title: "Lego Breaking", category: "Sound Effects", shadow: "#434952", image: "../assets/icons/soundboard/carl.png" },
-      { audioId: "sound8", title: "Lego Yoda Death", category: "Games", shadow: "#a68c3a", image: "../assets/icons/soundboard/yoda.png" },
-      { audioId: "sound9", title: "Verückter Vogel", category: "Reactions", shadow: "#b32430", image: "../assets/icons/soundboard/vogel.png" },
-      { audioId: "sound10", title: "Pump Shotgun", category: "Games", shadow: "#10569c", image: "../assets/icons/soundboard/shotgun.png" },
-      { audioId: "sound11", title: "Smoke Cobwell", category: "Sound Effects", shadow: "#434952", image: "../assets/icons/soundboard/skellys.png" },
-      { audioId: "sound12", title: "Verity Edit", category: "Memes", shadow: "#69329e", image: "../assets/icons/soundboard/verity.png" },
-      { audioId: "sound13", title: "Yara Yara Phonk", category: "Sound Effects", shadow: "#1b8a48", image: "../assets/icons/soundboard/tom.png" },
-      { audioId: "sound14", title: "Süüü Alarm", category: "Reactions", shadow: "#b37400", image: "../assets/icons/soundboard/placeholder.png" }
-    ];
-
-    let currentCategory = "All";
     let masterVolume = 0.5;
-
-    const grid = document.getElementById('soundGrid');
-    const sectionTitle = document.getElementById('sectionTitle');
-    const toast = document.getElementById('toast');
-
-    function slugify(text) {
-      return text.toLowerCase().trim().replace(/\s+/g, '-');
-    }
 
     function applyVolume() {
       document.querySelectorAll('audio').forEach(a => {
@@ -395,9 +312,9 @@
       });
     }
 
-    function triggerSound(audioId, btnElement) {
+    function triggerMemeSound(audioId, btnElement) {
       btnElement.classList.add('playing');
-      setTimeout(() => btnElement.classList.remove('playing'), 200);
+      setTimeout(() => btnElement.classList.remove('playing'), 180);
 
       const audioEl = document.getElementById(audioId);
       if (audioEl) {
@@ -415,88 +332,7 @@
       }
     }
 
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2000);
-    }
-
-    function updateActiveCategoryButtons() {
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === currentCategory);
-      });
-    }
-
-    function renderSounds() {
-      grid.innerHTML = '';
-      sectionTitle.textContent = currentCategory === "All" ? "Alle Sounds" : currentCategory;
-
-      const filtered = currentCategory === "All"
-        ? sounds
-        : sounds.filter(s => s.category === currentCategory);
-
-      filtered.forEach(sound => {
-        const card = document.createElement('div');
-        card.className = 'sound-card';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'instant-btn';
-        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.22)`;
-        btn.setAttribute('aria-label', sound.title);
-
-        const img = document.createElement('img');
-        img.src = sound.image;
-        img.alt = sound.title;
-        btn.appendChild(img);
-
-        btn.addEventListener('mousedown', () => {
-          btn.style.boxShadow = `0 1px 0 ${sound.shadow}, 0 3px 6px rgba(0,0,0,0.18)`;
-        });
-        btn.addEventListener('mouseup', () => {
-          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.22)`;
-        });
-        btn.addEventListener('mouseleave', () => {
-          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.22)`;
-        });
-        btn.addEventListener('click', () => triggerSound(sound.audioId, btn));
-
-        const title = document.createElement('div');
-        title.className = 'sound-title';
-        title.textContent = sound.title;
-
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'action-btn';
-        shareBtn.title = "Link kopieren";
-        shareBtn.textContent = '🔗';
-        shareBtn.addEventListener('click', () => {
-          const shareUrl = `${BASE_URL}/category/${slugify(sound.category)}/${sound.audioId}`;
-          navigator.clipboard?.writeText(shareUrl);
-          showToast(`Link zu "${sound.title}" kopiert!`);
-        });
-
-        actions.appendChild(shareBtn);
-        card.appendChild(btn);
-        card.appendChild(title);
-        card.appendChild(actions);
-        grid.appendChild(card);
-      });
-    }
-
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentCategory = btn.dataset.cat;
-        updateActiveCategoryButtons();
-        renderSounds();
-      });
-    });
-
     applyVolume();
-    renderSounds();
   </script>
 </body>
 </html>
