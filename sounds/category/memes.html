@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickFSX - Instant Soundboard</title>
+  <style>
+    :root {
+      --bg-color: #f4f4f6;
+      --nav-bg: #22252a;
+      --text-dark: #222;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+    }
+
+    /* Navigation */
+    header {
+      background-color: var(--nav-bg);
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ff4757;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: #ffffff;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background-color: #2f333a;
+      transition: background-color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      background-color: #ff4757;
+    }
+
+    /* Kategorien-Leiste */
+    .categories {
+      background: #ffffff;
+      padding: 12px 25px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .cat-btn {
+      background: #eee;
+      color: var(--text-dark);
+      text-decoration: none;
+      display: inline-block;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .cat-btn:hover, .cat-btn.active {
+      background: #ff4757;
+      color: white;
+    }
+
+    /* Hauptbereich & Grid */
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+      color: #444;
+    }
+
+    .section-title:empty {
+      display: none;
+    }
+
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 25px;
+    }
+
+    /* Einzelne Sound-Karte */
+    .sound-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px 12px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      transition: transform 0.15s;
+    }
+
+    .sound-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Der typische 3D-Instant-Button mit echtem Bild */
+    .instant-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      margin-bottom: 14px;
+      transition: transform 0.08s, box-shadow 0.08s;
+      outline: none;
+      background-color: #ddd;
+    }
+
+    .instant-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .instant-btn:active, .instant-btn.playing {
+      transform: translateY(5px);
+    }
+
+    .sound-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    /* Aktions-Icons (Kopieren) */
+    .card-actions {
+      display: flex;
+      gap: 15px;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: #888;
+      transition: color 0.2s, transform 0.1s;
+    }
+
+    .action-btn:hover {
+      color: #222;
+      transform: scale(1.15);
+    }
+
+    /* Toast Benachrichtigung */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #22252a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="/" class="logo" id="logoLink">Quick<span>FSX</span></a>
+    <nav class="nav-links" id="topNavLinks">
+      <a href="/">Home</a>
+      <a href="https://philippweb.vercel.app">PhilippWeb</a>
+    </nav>
+  </header>
+
+  <nav class="categories" id="categoryBar">
+    <a href="/category/memes" class="cat-btn" data-cat="Memes">Memes</a>
+    <a href="/category/games" class="cat-btn" data-cat="Games">Games</a>
+    <a href="/category/sound-effects" class="cat-btn" data-cat="Sound Effects">Sound Effects</a>
+    <a href="/category/reactions" class="cat-btn" data-cat="Reactions">Reactions</a>
+  </nav>
+
+  <main>
+    <h2 class="section-title" id="sectionTitle"></h2>
+    <div class="sound-grid" id="soundGrid"></div>
+  </main>
+
+  <div id="toast">Link kopiert!</div>
+
+  <script>
+    const BASE_URL = "https://quickfsx.vercel.app";
+
+    // Hier bei "image" einfach deinen eigenen Bildpfad (z.B. "/images/meme1.jpg") oder eine URL eintragen
+    const sounds = [
+      { id: 1, title: "Vine Boom", category: "Memes", shadow: "#b32430", image: "https://picsum.photos/seed/vineboom/200", freq: 90, type: "sine" },
+      { id: 2, title: "Anime Wow", category: "Reactions", shadow: "#b83b4d", image: "https://picsum.photos/seed/animewow/200", freq: 520, type: "triangle" },
+      { id: 3, title: "Among Us Role", category: "Games", shadow: "#10569c", image: "https://picsum.photos/seed/amongus/200", freq: 340, type: "sawtooth" },
+      { id: 4, title: "Metal Pipe", category: "Sound Effects", shadow: "#434952", image: "https://picsum.photos/seed/metalpipe/200", freq: 880, type: "square" },
+      { id: 5, title: "Bruh Sound", category: "Memes", shadow: "#b37400", image: "https://picsum.photos/seed/bruhsound/200", freq: 140, type: "sawtooth" },
+      { id: 6, title: "Ding Effect", category: "Sound Effects", shadow: "#1b8a48", image: "https://picsum.photos/seed/dingeffect/200", freq: 1046, type: "sine" },
+      { id: 7, title: "Alert Sound", category: "Games", shadow: "#a68c3a", image: "https://picsum.photos/seed/alertsound/200", freq: 660, type: "square" },
+      { id: 8, title: "Shocked!", category: "Reactions", shadow: "#69329e", image: "https://picsum.photos/seed/shocked/200", freq: 440, type: "triangle" }
+    ];
+
+    let currentCategory = null;
+
+    const grid = document.getElementById('soundGrid');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const toast = document.getElementById('toast');
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function slugify(text) {
+      return text.toLowerCase().trim().replace(/\s+/g, '-');
+    }
+
+    function playSound(sound, btnElement) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      btnElement.classList.add('playing');
+      setTimeout(() => btnElement.classList.remove('playing'), 200);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = sound.type;
+      osc.frequency.setValueAtTime(sound.freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(sound.freq * 0.5, audioCtx.currentTime + 0.35);
+
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderSounds() {
+      grid.innerHTML = "";
+
+      if (!currentCategory) {
+        sectionTitle.textContent = "";
+        return;
+      }
+
+      const filtered = sounds.filter(s => s.category === currentCategory);
+
+      filtered.forEach(sound => {
+        const card = document.createElement('div');
+        card.className = 'sound-card';
+
+        const btn = document.createElement('button');
+        btn.className = 'instant-btn';
+        btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        btn.setAttribute('aria-label', sound.title);
+
+        const img = document.createElement('img');
+        img.src = sound.image;
+        img.alt = sound.title;
+        btn.appendChild(img);
+
+        btn.addEventListener('mousedown', () => {
+          btn.style.boxShadow = `0 1px 0 ${sound.shadow}, 0 3px 6px rgba(0,0,0,0.2)`;
+        });
+        btn.addEventListener('mouseup', () => {
+          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.boxShadow = `0 6px 0 ${sound.shadow}, 0 8px 15px rgba(0,0,0,0.25)`;
+        });
+        btn.addEventListener('click', () => playSound(sound, btn));
+
+        const title = document.createElement('div');
+        title.className = 'sound-title';
+        title.textContent = sound.title;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'action-btn';
+        copyBtn.title = 'Kategorie-Link kopieren';
+        copyBtn.textContent = '🔗';
+        copyBtn.addEventListener('click', () => {
+          const shareUrl = `${BASE_URL}/category/${slugify(sound.category)}`;
+          navigator.clipboard.writeText(shareUrl).then(() => {
+            showToast(`Link kopiert: ${shareUrl}`);
+          });
+        });
+
+        actions.appendChild(copyBtn);
+        card.appendChild(btn);
+        card.appendChild(title);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    function loadCategoryFromURL() {
+      const path = window.location.pathname;
+      if (path.startsWith('/category/')) {
+        const slug = path.replace('/category/', '').toLowerCase();
+        const matchingBtn = Array.from(document.querySelectorAll('.cat-btn'))
+          .find(btn => slugify(btn.dataset.cat) === slug);
+
+        if (matchingBtn) {
+          currentCategory = matchingBtn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+          matchingBtn.classList.add('active');
+          sectionTitle.textContent = currentCategory;
+          return;
+        }
+      }
+
+      currentCategory = null;
+      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+      sectionTitle.textContent = "";
+    }
+
+    window.addEventListener('popstate', () => {
+      loadCategoryFromURL();
+      renderSounds();
+    });
+
+    loadCategoryFromURL();
+    renderSounds();
+  </script>
+
+</body>
+</html>
