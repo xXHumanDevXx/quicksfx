@@ -71,6 +71,92 @@
       gap: 16px;
     }
 
+    .sound-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .audio-settings {
+      position: relative;
+    }
+
+    .settings-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid var(--glass-edge);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--glass);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 650;
+      cursor: pointer;
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+    }
+
+    .settings-toggle svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 1.8;
+    }
+
+    .settings-toggle:focus-visible,
+    .sound-button:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.9);
+      outline-offset: 3px;
+    }
+
+    .audio-menu[hidden] {
+      display: none;
+    }
+
+    .audio-menu {
+      position: absolute;
+      z-index: 3;
+      top: calc(100% + 10px);
+      right: 0;
+      display: grid;
+      gap: 18px;
+      width: min(280px, calc(100vw - 32px));
+      padding: 18px;
+      border: 1px solid var(--glass-edge);
+      border-radius: 18px;
+      background: rgba(25, 30, 52, 0.92);
+      box-shadow: 0 16px 38px rgba(7, 10, 30, 0.36);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+    }
+
+    .audio-control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 9px 12px;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .audio-control output {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .audio-control input {
+      grid-column: 1 / -1;
+      width: 100%;
+      margin: 0;
+      accent-color: #b6a2ff;
+      cursor: pointer;
+    }
+
     .sound-button {
       --accent: #ffffff;
       position: relative;
@@ -91,7 +177,6 @@
         0 18px 38px rgba(7, 10, 30, 0.28);
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
-      transition: transform 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out;
     }
 
     .sound-button::before {
@@ -106,7 +191,6 @@
       background: var(--accent);
       opacity: 0.32;
       filter: blur(13px);
-      transition: opacity 140ms ease-out;
     }
 
     .sound-button::after {
@@ -122,24 +206,25 @@
       filter: blur(10px);
     }
 
-    .sound-button:hover {
-      transform: translateY(-2px);
-      border-radius: 32%;
-      border-color: rgba(255, 255, 255, 0.48);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.5),
-        inset 0 -10px 24px rgba(0, 0, 0, 0.1),
-        0 20px 38px rgba(7, 10, 30, 0.32);
+    .sound-button.clicked {
+      animation: button-click 180ms ease-out;
     }
 
-    .sound-button:hover::before {
-      opacity: 0.36;
+    @keyframes button-click {
+      35% {
+        transform: scale(0.94);
+      }
+
+      100% {
+        transform: scale(1);
+      }
     }
 
-    .sound-button:active,
+    .sound-button:active {
+      transform: scale(0.97);
+    }
+
     .sound-button.playing {
-      transform: translateY(1px);
-      border-radius: 34%;
       box-shadow:
         inset 0 4px 18px rgba(255, 255, 255, 0.16),
         inset 0 -4px 18px rgba(0, 0, 0, 0.18),
@@ -199,14 +284,36 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .sound-button {
-        transition: none;
+      .sound-button.clicked {
+        animation: none;
       }
     }
   </style>
 </head>
 <body>
   <main>
+    <div class="sound-toolbar">
+      <div class="audio-settings">
+        <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="audioMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6"/>
+          </svg>
+          Audio
+        </button>
+        <div class="audio-menu" id="audioMenu" aria-label="Audio-Einstellungen" hidden>
+          <label class="audio-control" for="volumeControl">
+            <span>Lautstärke</span>
+            <output id="volumeValue" for="volumeControl">80%</output>
+            <input id="volumeControl" type="range" min="0" max="100" value="80">
+          </label>
+          <label class="audio-control" for="bassControl">
+            <span>Bass</span>
+            <output id="bassValue" for="bassControl">0 dB</output>
+            <input id="bassControl" type="range" min="-12" max="12" value="0">
+          </label>
+        </div>
+      </div>
+    </div>
     <div class="sound-grid" id="soundGrid"></div>
   </main>
 
@@ -235,7 +342,61 @@
       </svg>`;
 
     const grid = document.getElementById("soundGrid");
-    const activeAudio = new Set();
+    const settingsToggle = document.getElementById("settingsToggle");
+    const audioMenu = document.getElementById("audioMenu");
+    const volumeControl = document.getElementById("volumeControl");
+    const volumeValue = document.getElementById("volumeValue");
+    const bassControl = document.getElementById("bassControl");
+    const bassValue = document.getElementById("bassValue");
+    let audioContext;
+    let bassFilter;
+    let masterGain;
+
+    function initializeAudio() {
+      if (audioContext) return;
+
+      audioContext = new AudioContext();
+      bassFilter = audioContext.createBiquadFilter();
+      bassFilter.type = "lowshelf";
+      bassFilter.frequency.value = 150;
+      bassFilter.gain.value = Number(bassControl.value);
+
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = Number(volumeControl.value) / 100;
+      bassFilter.connect(masterGain);
+      masterGain.connect(audioContext.destination);
+    }
+
+    function closeAudioMenu() {
+      audioMenu.hidden = true;
+      settingsToggle.setAttribute("aria-expanded", "false");
+    }
+
+    settingsToggle.addEventListener("click", () => {
+      audioMenu.hidden = !audioMenu.hidden;
+      settingsToggle.setAttribute("aria-expanded", String(!audioMenu.hidden));
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".audio-settings")) closeAudioMenu();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !audioMenu.hidden) {
+        closeAudioMenu();
+        settingsToggle.focus();
+      }
+    });
+
+    volumeControl.addEventListener("input", () => {
+      volumeValue.value = `${volumeControl.value}%`;
+      if (masterGain) masterGain.gain.setTargetAtTime(Number(volumeControl.value) / 100, audioContext.currentTime, 0.02);
+    });
+
+    bassControl.addEventListener("input", () => {
+      bassValue.value = `${bassControl.value} dB`;
+      if (bassFilter) bassFilter.gain.setTargetAtTime(Number(bassControl.value), audioContext.currentTime, 0.02);
+    });
 
     for (const sound of sounds) {
       const button = document.createElement("button");
@@ -249,21 +410,36 @@
       `;
 
       button.addEventListener("click", () => {
+        button.classList.remove("clicked");
+        void button.offsetWidth;
+        button.classList.add("clicked");
+
+        let source;
+        const cleanup = () => {
+          button.classList.remove("playing");
+          source?.disconnect();
+        };
         const audio = new Audio(`Assets/Sounds/${sound.file}`);
-        activeAudio.add(audio);
         button.classList.add("playing");
 
-        audio.addEventListener("ended", () => {
-          activeAudio.delete(audio);
-          button.classList.remove("playing");
-        });
-        audio.addEventListener("error", () => {
-          activeAudio.delete(audio);
-          button.classList.remove("playing");
-        });
+        audio.addEventListener("ended", cleanup, { once: true });
+        audio.addEventListener("error", cleanup, { once: true });
 
-        audio.currentTime = 0;
-        audio.play().catch(() => button.classList.remove("playing"));
+        try {
+          initializeAudio();
+          source = audioContext.createMediaElementSource(audio);
+          source.connect(bassFilter);
+          audio.currentTime = 0;
+          audioContext.resume()
+            .then(() => audio.play())
+            .catch((error) => {
+              cleanup();
+              console.error("Audio playback failed:", error);
+            });
+        } catch (error) {
+          cleanup();
+          console.error("Audio setup failed:", error);
+        }
       });
 
       grid.appendChild(button);
