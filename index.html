@@ -38,13 +38,12 @@
     body::after {
       content: "";
       position: fixed;
-      width: 18rem;
-      height: 18rem;
+      width: 14rem;
+      height: 14rem;
       border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
       filter: blur(8px);
-      opacity: 0.48;
+      opacity: 0.3;
       pointer-events: none;
-      animation: drift 14s ease-in-out infinite alternate;
     }
 
     body::before {
@@ -57,11 +56,10 @@
       right: -8rem;
       top: -7rem;
       background: linear-gradient(135deg, #5ee7d7, #648cff);
-      animation-delay: -7s;
     }
 
     main {
-      width: min(920px, calc(100% - 32px));
+      width: min(760px, calc(100% - 32px));
       padding: 32px 0;
       position: relative;
       z-index: 1;
@@ -69,8 +67,8 @@
 
     .sound-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
     }
 
     .sound-button {
@@ -93,10 +91,7 @@
         0 18px 38px rgba(7, 10, 30, 0.28);
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
-      transition:
-        transform 180ms cubic-bezier(0.2, 0.85, 0.32, 1),
-        border-radius 180ms ease,
-        box-shadow 180ms ease;
+      transition: transform 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out;
     }
 
     .sound-button::before {
@@ -111,7 +106,7 @@
       background: var(--accent);
       opacity: 0.32;
       filter: blur(13px);
-      transition: transform 260ms ease, opacity 260ms ease;
+      transition: opacity 140ms ease-out;
     }
 
     .sound-button::after {
@@ -128,24 +123,23 @@
     }
 
     .sound-button:hover {
-      transform: translateY(-7px) scale(1.025);
-      border-radius: 28%;
+      transform: translateY(-2px);
+      border-radius: 32%;
       border-color: rgba(255, 255, 255, 0.48);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.5),
         inset 0 -10px 24px rgba(0, 0, 0, 0.1),
-        0 24px 44px rgba(7, 10, 30, 0.38);
+        0 20px 38px rgba(7, 10, 30, 0.32);
     }
 
     .sound-button:hover::before {
-      transform: translate(12px, 10px) scale(1.16);
-      opacity: 0.42;
+      opacity: 0.36;
     }
 
     .sound-button:active,
     .sound-button.playing {
-      transform: translateY(2px) scale(0.96);
-      border-radius: 50%;
+      transform: translateY(1px);
+      border-radius: 34%;
       box-shadow:
         inset 0 4px 18px rgba(255, 255, 255, 0.16),
         inset 0 -4px 18px rgba(0, 0, 0, 0.18),
@@ -188,12 +182,6 @@
       filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.24));
     }
 
-    @keyframes drift {
-      to {
-        transform: translate(3rem, 2rem) rotate(18deg) scale(1.12);
-      }
-    }
-
     @media (max-width: 700px) {
       main {
         width: min(520px, calc(100% - 24px));
@@ -210,18 +198,7 @@
       }
     }
 
-    @media (max-width: 390px) {
-      .sound-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      body::before,
-      body::after {
-        animation: none;
-      }
-
       .sound-button {
         transition: none;
       }
