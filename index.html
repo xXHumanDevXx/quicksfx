@@ -72,15 +72,13 @@
     }
 
     .sound-toolbar {
-      height: 49px;
+      display: flex;
+      justify-content: flex-end;
       margin-bottom: 12px;
     }
 
     .audio-settings {
-      position: fixed;
-      z-index: 11;
-      top: 16px;
-      left: 16px;
+      position: relative;
     }
 
     .settings-toggle {
@@ -120,10 +118,10 @@
     }
 
     .audio-menu {
-      position: fixed;
-      z-index: 10;
-      top: 12px;
-      left: 12px;
+      position: absolute;
+      z-index: 3;
+      top: calc(100% + 10px);
+      right: 0;
       display: grid;
       gap: 18px;
       width: min(280px, calc(100vw - 32px));
@@ -387,7 +385,6 @@
       </svg>`;
 
     const grid = document.getElementById("soundGrid");
-    const audioSettings = document.querySelector(".audio-settings");
     const settingsToggle = document.getElementById("settingsToggle");
     const audioMenu = document.getElementById("audioMenu");
     const volumeControl = document.getElementById("volumeControl");
@@ -434,49 +431,12 @@
       settingsToggle.setAttribute("aria-expanded", "false");
     }
 
-    function positionSettingsToggle(x, y) {
-      const margin = 12;
-      const bounds = settingsToggle.getBoundingClientRect();
-      const maxLeft = Math.max(margin, window.innerWidth - bounds.width - margin);
-      const maxTop = Math.max(margin, window.innerHeight - bounds.height - margin);
-      const left = Math.max(margin, Math.min(x - bounds.width / 2, maxLeft));
-      const top = Math.max(margin, Math.min(y - bounds.height / 2, maxTop));
-
-      audioSettings.style.left = `${left}px`;
-      audioSettings.style.top = `${top}px`;
-    }
-
-    function positionAudioMenu() {
-      const bounds = settingsToggle.getBoundingClientRect();
-      const margin = 12;
-      const maxLeft = Math.max(margin, window.innerWidth - audioMenu.offsetWidth - margin);
-      const maxTop = Math.max(margin, window.innerHeight - audioMenu.offsetHeight - margin);
-      const left = Math.max(margin, Math.min(bounds.left, maxLeft));
-      let top = bounds.bottom + 12;
-      if (top + audioMenu.offsetHeight > window.innerHeight - margin) {
-        top = bounds.top - audioMenu.offsetHeight - 12;
-      }
-
-      audioMenu.style.left = `${left}px`;
-      audioMenu.style.top = `${Math.max(margin, Math.min(top, maxTop))}px`;
-    }
-
     updateRangeProgress(volumeControl);
     updateRangeProgress(bassControl);
 
     settingsToggle.addEventListener("click", () => {
-      const opening = audioMenu.hidden;
-      audioMenu.hidden = !opening;
+      audioMenu.hidden = !audioMenu.hidden;
       settingsToggle.setAttribute("aria-expanded", String(!audioMenu.hidden));
-      if (opening) positionAudioMenu();
-    });
-
-    let toggleMoveFrame;
-    document.addEventListener("pointermove", (event) => {
-      if (!audioMenu.hidden || event.pointerType === "touch") return;
-      const { clientX, clientY } = event;
-      if (toggleMoveFrame) cancelAnimationFrame(toggleMoveFrame);
-      toggleMoveFrame = requestAnimationFrame(() => positionSettingsToggle(clientX, clientY));
     });
 
     document.addEventListener("pointerdown", (event) => {
