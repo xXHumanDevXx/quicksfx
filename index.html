@@ -152,9 +152,47 @@
     .audio-control input {
       grid-column: 1 / -1;
       width: 100%;
+      height: 20px;
       margin: 0;
-      accent-color: #b6a2ff;
+      appearance: none;
+      background: transparent;
       cursor: pointer;
+    }
+
+    .audio-control input::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #b6a2ff var(--range-progress, 80%), rgba(255, 255, 255, 0.22) var(--range-progress, 80%));
+    }
+
+    .audio-control input::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+      margin-top: -5px;
+      appearance: none;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      background: #b6a2ff;
+    }
+
+    .audio-control input::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .audio-control input::-moz-range-progress {
+      height: 5px;
+      border-radius: 999px;
+      background: #b6a2ff;
+    }
+
+    .audio-control input::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      background: #b6a2ff;
     }
 
     .sound-button {
@@ -351,6 +389,22 @@
     let audioContext;
     let bassFilter;
     let masterGain;
+    let currentPlayback;
+
+    function updateRangeProgress(control) {
+      const progress = (Number(control.value) - Number(control.min)) / (Number(control.max) - Number(control.min)) * 100;
+      control.style.setProperty("--range-progress", `${progress}%`);
+    }
+
+    function stopCurrentPlayback() {
+      if (!currentPlayback) return;
+
+      const playback = currentPlayback;
+      currentPlayback = undefined;
+      playback.audio.pause();
+      playback.source?.disconnect();
+      playback.button.classList.remove("playing");
+    }
 
     function initializeAudio() {
       if (audioContext) return;
@@ -372,6 +426,9 @@
       settingsToggle.setAttribute("aria-expanded", "false");
     }
 
+    updateRangeProgress(volumeControl);
+    updateRangeProgress(bassControl);
+
     settingsToggle.addEventListener("click", () => {
       audioMenu.hidden = !audioMenu.hidden;
       settingsToggle.setAttribute("aria-expanded", String(!audioMenu.hidden));
@@ -390,11 +447,13 @@
 
     volumeControl.addEventListener("input", () => {
       volumeValue.value = `${volumeControl.value}%`;
+      updateRangeProgress(volumeControl);
       if (masterGain) masterGain.gain.setTargetAtTime(Number(volumeControl.value) / 100, audioContext.currentTime, 0.02);
     });
 
     bassControl.addEventListener("input", () => {
       bassValue.value = `${bassControl.value} dB`;
+      updateRangeProgress(bassControl);
       if (bassFilter) bassFilter.gain.setTargetAtTime(Number(bassControl.value), audioContext.currentTime, 0.02);
     });
 
@@ -410,16 +469,20 @@
       `;
 
       button.addEventListener("click", () => {
+        stopCurrentPlayback();
         button.classList.remove("clicked");
         void button.offsetWidth;
         button.classList.add("clicked");
 
-        let source;
-        const cleanup = () => {
-          button.classList.remove("playing");
-          source?.disconnect();
-        };
         const audio = new Audio(`Assets/Sounds/${sound.file}`);
+        const playback = { audio, button, source: null };
+        currentPlayback = playback;
+
+        const cleanup = () => {
+          if (currentPlayback === playback) currentPlayback = undefined;
+          button.classList.remove("playing");
+          playback.source?.disconnect();
+        };
         button.classList.add("playing");
 
         audio.addEventListener("ended", cleanup, { once: true });
@@ -427,11 +490,10 @@
 
         try {
           initializeAudio();
-          source = audioContext.createMediaElementSource(audio);
-          source.connect(bassFilter);
-          audio.currentTime = 0;
+          playback.source = audioContext.createMediaElementSource(audio);
+          playback.source.connect(bassFilter);
           audioContext.resume()
-            .then(() => audio.play())
+            .then(() => currentPlayback === playback ? audio.play() : undefined)
             .catch((error) => {
               cleanup();
               console.error("Audio playback failed:", error);
