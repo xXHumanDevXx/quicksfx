@@ -3,262 +3,514 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quick SFX - Instant Soundboard</title>
+  <title>Quick SFX</title>
   <style>
     :root {
-      --bg-color: #f4f4f6;
-      --nav-bg: #22252a;
-      --text-dark: #222;
-      --card-bg: #ffffff;
+      --ink: rgba(255, 255, 255, 0.92);
+      --glass: rgba(255, 255, 255, 0.12);
+      --glass-edge: rgba(255, 255, 255, 0.24);
     }
 
     * {
       box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
       margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: var(--bg-color);
-      color: var(--text-dark);
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 93, 173, 0.72), transparent 24rem),
+        radial-gradient(circle at 85% 22%, rgba(83, 169, 255, 0.72), transparent 27rem),
+        radial-gradient(circle at 68% 88%, rgba(126, 87, 255, 0.66), transparent 26rem),
+        linear-gradient(145deg, #17132a 0%, #1a2947 52%, #10151f 100%);
     }
 
-    /* Navigation */
-    header {
-      background-color: var(--nav-bg);
-      color: white;
-      padding: 15px 25px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 14rem;
+      height: 14rem;
+      border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+      filter: blur(8px);
+      opacity: 0.3;
+      pointer-events: none;
     }
 
-    .logo {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #ff4757;
-      text-decoration: none;
+    body::before {
+      left: -7rem;
+      bottom: -6rem;
+      background: linear-gradient(135deg, #ff6baf, #7c62ff);
     }
 
-    .logo span {
-      color: #ffffff;
+    body::after {
+      right: -8rem;
+      top: -7rem;
+      background: linear-gradient(135deg, #5ee7d7, #648cff);
     }
 
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-links a {
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 14px;
-      border-radius: 6px;
-      background-color: #2f333a;
-      transition: background-color 0.2s;
-    }
-
-    .nav-links a:hover, .nav-links a.active {
-      background-color: #ff4757;
-    }
-
-    /* Kategorien-Leiste */
-    .categories {
-      background: #ffffff;
-      padding: 12px 25px;
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      border-bottom: 1px solid #ddd;
-    }
-
-    .cat-btn {
-      background: #eee;
-      color: var(--text-dark);
-      text-decoration: none;
-      display: inline-block;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: 0.2s;
-      white-space: nowrap;
-    }
-
-    .cat-btn:hover, .cat-btn.active {
-      background: #ff4757;
-      color: white;
-    }
-
-    /* Hauptbereich & Grid */
     main {
-      max-width: 1200px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
-
-    .section-title {
-      margin-bottom: 20px;
-      font-size: 1.3rem;
-      color: #444;
-    }
-
-    .section-title:empty {
-      display: none;
+      width: min(760px, calc(100% - 32px));
+      padding: 32px 0;
+      position: relative;
+      z-index: 1;
     }
 
     .sound-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 25px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    /* Einzelne Sound-Karte */
-    .sound-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 20px 12px 15px;
+    .sound-toolbar {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
-      transition: transform 0.15s;
-    }
-
-    .sound-card:hover {
-      transform: translateY(-3px);
-    }
-
-    /* Der typische 3D-Instant-Button */
-    .instant-btn {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      border: none;
-      cursor: pointer;
-      position: relative;
-      margin-bottom: 14px;
-      transition: transform 0.08s, box-shadow 0.08s;
-      outline: none;
-    }
-
-    .instant-btn:active, .instant-btn.playing {
-      transform: translateY(5px);
-    }
-
-    .sound-title {
-      font-size: 0.95rem;
-      font-weight: 600;
+      justify-content: flex-end;
       margin-bottom: 12px;
-      min-height: 38px;
-      display: flex;
+    }
+
+    .audio-settings {
+      position: relative;
+    }
+
+    .settings-toggle {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      word-break: break-word;
-    }
-
-    /* Aktions-Icons (Kopieren) */
-    .card-actions {
-      display: flex;
-      gap: 15px;
-      border-top: 1px solid #f0f0f0;
-      padding-top: 10px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .action-btn {
-      background: none;
-      border: none;
+      gap: 8px;
+      padding: 9px 13px;
+      border: 1px solid var(--glass-edge);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--glass);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 650;
       cursor: pointer;
-      font-size: 1.1rem;
-      color: #888;
-      transition: color 0.2s, transform 0.1s;
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
     }
 
-    .action-btn:hover {
-      color: #222;
-      transform: scale(1.15);
+    .settings-toggle svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 1.8;
     }
 
-    /* Toast Benachrichtigung */
-    #toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #22252a;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
+    .settings-toggle:focus-visible,
+    .sound-button:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.9);
+      outline-offset: 3px;
+    }
+
+    .audio-menu[hidden] {
+      display: none;
+    }
+
+    .audio-menu {
+      position: absolute;
+      z-index: 3;
+      top: calc(100% + 10px);
+      right: 0;
+      display: grid;
+      gap: 18px;
+      width: min(280px, calc(100vw - 32px));
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.07)),
+        rgba(37, 43, 69, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -12px 24px rgba(0, 0, 0, 0.12),
+        0 22px 52px rgba(7, 10, 30, 0.34);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+    }
+
+    .audio-control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 9px 12px;
+      align-items: center;
       font-size: 0.9rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s;
+      font-weight: 650;
     }
 
-    #toast.show {
-      opacity: 1;
+    .audio-control output {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .audio-control input {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 20px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .audio-control input::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #b6a2ff var(--range-progress, 80%), rgba(255, 255, 255, 0.22) var(--range-progress, 80%));
+    }
+
+    .audio-control input::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+      margin-top: -5px;
+      appearance: none;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      background: #b6a2ff;
+    }
+
+    .audio-control input::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .audio-control input::-moz-range-progress {
+      height: 5px;
+      border-radius: 999px;
+      background: #b6a2ff;
+    }
+
+    .audio-control input::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      background: #b6a2ff;
+    }
+
+    .sound-button {
+      --accent: #ffffff;
+      position: relative;
+      isolation: isolate;
+      aspect-ratio: 1;
+      border: 1px solid var(--glass-edge);
+      border-radius: 34%;
+      padding: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      color: var(--ink);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06)),
+        var(--glass);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -10px 24px rgba(0, 0, 0, 0.12),
+        0 18px 38px rgba(7, 10, 30, 0.28);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+    }
+
+    .sound-button::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 72%;
+      height: 72%;
+      left: -18%;
+      top: -28%;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.32;
+      filter: blur(13px);
+    }
+
+    .sound-button::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 38%;
+      height: 38%;
+      right: -8%;
+      bottom: -8%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
+      filter: blur(10px);
+    }
+
+    .sound-button.clicked {
+      animation: button-click 180ms ease-out;
+    }
+
+    @keyframes button-click {
+      35% {
+        transform: scale(0.94);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .sound-button:active {
+      transform: scale(0.97);
+    }
+
+    .sound-button.playing {
+      box-shadow:
+        inset 0 4px 18px rgba(255, 255, 255, 0.16),
+        inset 0 -4px 18px rgba(0, 0, 0, 0.18),
+        0 8px 18px rgba(7, 10, 30, 0.28);
+    }
+
+    .button-label {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      text-align: center;
+      font-size: clamp(0.68rem, 1.5vw, 0.9rem);
+      font-weight: 750;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
+    }
+
+    .button-icon {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: 38%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 8px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .button-icon svg {
+      width: 46%;
+      fill: currentColor;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.24));
+    }
+
+    @media (max-width: 700px) {
+      main {
+        width: min(520px, calc(100% - 24px));
+      }
+
+      .sound-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .sound-button {
+        border-radius: 32%;
+        padding: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sound-button.clicked {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <a href="/" class="logo" id="logoLink">Quick <span>SFX</span></a>
-    <nav class="nav-links" id="topNavLinks">
-      <a href="/">Home</a>
-      <a href="https://philippweb.vercel.app">PhilippWeb</a>
-    </nav>
-  </header>
-
-  <nav class="categories" id="categoryBar">
-    <a href="/sounds/category/memes" class="cat-btn" data-cat="Memes">Memes</a>
-    <a href="/sounds/category/games" class="cat-btn" data-cat="Games">Games</a>
-    <a href="/sounds/category/sound-effects" class="cat-btn" data-cat="Sound Effects">Sound Effects</a>
-    <a href="/sounds/category/reactions" class="cat-btn" data-cat="Reactions">Reactions</a>
-  </nav>
-
   <main>
-    <h2 class="section-title" id="sectionTitle"></h2>
+    <div class="sound-toolbar">
+      <div class="audio-settings">
+        <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="audioMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6"/>
+          </svg>
+          Audio
+        </button>
+        <div class="audio-menu" id="audioMenu" aria-label="Audio-Einstellungen" hidden>
+          <label class="audio-control" for="volumeControl">
+            <span>Lautstärke</span>
+            <output id="volumeValue" for="volumeControl">80%</output>
+            <input id="volumeControl" type="range" min="0" max="100" value="80">
+          </label>
+          <label class="audio-control" for="bassControl">
+            <span>Bass</span>
+            <output id="bassValue" for="bassControl">0 dB</output>
+            <input id="bassControl" type="range" min="-12" max="12" value="0">
+          </label>
+        </div>
+      </div>
+    </div>
     <div class="sound-grid" id="soundGrid"></div>
   </main>
 
-  <div id="toast">Link kopiert!</div>
-
   <script>
-    const BASE_URL = "https://quicksfx.vercel.app";
-
-    // Hier kannst du alle Weiterleitungen zentral anpassen:
-    const REDIRECTS = {
-      defaultCategory: (slug) => `/sounds/category/${slug}`,
-      categories: {
-        "Memes": "/sounds/category/memes",
-        "Games": "/sounds/category/games",
-        "Sound Effects": "/sounds/category/sound-effects",
-        "Reactions": "/sounds/category/reactions"
-      },
-      sounds: {
-        // Optional pro Sound-ID überschreiben, z. B.: 1: "/sounds/vine-boom"
-      }
-    };
-
     const sounds = [
-      { id: 1, title: "Vine Boom", category: "Memes", color: "#ff4757", shadow: "#b32430", freq: 90, type: "sine" },
-      { id: 2, title: "Anime Wow", category: "Reactions", color: "#ff6b81", shadow: "#b83b4d", freq: 520, type: "triangle" },
-      { id: 3, title: "Among Us Role", category: "Games", color: "#1e90ff", shadow: "#10569c", freq: 340, type: "sawtooth" },
-      { id: 4, title: "Metal Pipe", category: "Sound Effects", color: "#747d8c", shadow: "#434952", freq: 880, type: "square" },
-      { id: 5, title: "Bruh Sound", category: "Memes", color: "#ffa502", shadow: "#b37400", freq: 140, type: "sawtooth" },
-      { id: 6, title: "Ding Effect", category: "Sound Effects", color: "#2ed573", shadow: "#1b8a48", freq: 1046, type: "sine" },
-      { id:
+      { title: "Undress Me", file: "undress-me-ashreal.mp3", accent: "#ff6c9f" },
+      { title: "Aura", file: "aura.mp3", accent: "#78d9ff" },
+      { title: "Samsung Alarm", file: "samsung-bass-boosted-alarm.mp3", accent: "#ffb84d" },
+      { title: "Fart Funk", file: "fart-funk.mp3", accent: "#7ee787" },
+      { title: "FN Death", file: "fn-death.mp3", accent: "#9580ff" },
+      { title: "Indian Song", file: "indian-song.mp3", accent: "#ff8d5c" },
+      { title: "Wallahi Funk", file: "wallahi-funk.mp3", accent: "#55c7ff" },
+      { title: "Shotgun", file: "shotgun.mp3", accent: "#ff5b64" },
+      { title: "AK47", file: "ak47-loud.mp3", accent: "#d6a15c" },
+      { title: "Miguel Phonk", file: "miguel-ultra-phonk.mp3", accent: "#a987ff" },
+      { title: "Mac Quack", file: "mac-quack.mp3", accent: "#ffe16b" },
+      { title: "CapCut Explosion", file: "capcut-explosion.mp3", accent: "#ff7448" },
+      { title: "Patrick", file: "patrick.mp3", accent: "#52ddb4" },
+      { title: "Undertaker Bell", file: "undertaker-bell.mp3", accent: "#79a8ff" },
+      { title: "Blyat", file: "blyat.mp3", accent: "#f66cb3" }
+    ];
+
+    const playIcon = `
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5.14v13.72c0 .79.86 1.28 1.54.87l10.32-6.86a1.03 1.03 0 0 0 0-1.74L9.54 4.27A1.03 1.03 0 0 0 8 5.14Z"/>
+      </svg>`;
+
+    const grid = document.getElementById("soundGrid");
+    const settingsToggle = document.getElementById("settingsToggle");
+    const audioMenu = document.getElementById("audioMenu");
+    const volumeControl = document.getElementById("volumeControl");
+    const volumeValue = document.getElementById("volumeValue");
+    const bassControl = document.getElementById("bassControl");
+    const bassValue = document.getElementById("bassValue");
+    let audioContext;
+    let bassFilter;
+    let masterGain;
+    let currentPlayback;
+
+    function updateRangeProgress(control) {
+      const progress = (Number(control.value) - Number(control.min)) / (Number(control.max) - Number(control.min)) * 100;
+      control.style.setProperty("--range-progress", `${progress}%`);
+    }
+
+    function stopCurrentPlayback() {
+      if (!currentPlayback) return;
+
+      const playback = currentPlayback;
+      currentPlayback = undefined;
+      playback.audio.pause();
+      playback.source?.disconnect();
+      playback.button.classList.remove("playing");
+    }
+
+    function initializeAudio() {
+      if (audioContext) return;
+
+      audioContext = new AudioContext();
+      bassFilter = audioContext.createBiquadFilter();
+      bassFilter.type = "lowshelf";
+      bassFilter.frequency.value = 150;
+      bassFilter.gain.value = Number(bassControl.value);
+
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = Number(volumeControl.value) / 100;
+      bassFilter.connect(masterGain);
+      masterGain.connect(audioContext.destination);
+    }
+
+    function closeAudioMenu() {
+      audioMenu.hidden = true;
+      settingsToggle.setAttribute("aria-expanded", "false");
+    }
+
+    updateRangeProgress(volumeControl);
+    updateRangeProgress(bassControl);
+
+    settingsToggle.addEventListener("click", () => {
+      audioMenu.hidden = !audioMenu.hidden;
+      settingsToggle.setAttribute("aria-expanded", String(!audioMenu.hidden));
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".audio-settings")) closeAudioMenu();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !audioMenu.hidden) {
+        closeAudioMenu();
+        settingsToggle.focus();
+      }
+    });
+
+    volumeControl.addEventListener("input", () => {
+      volumeValue.value = `${volumeControl.value}%`;
+      updateRangeProgress(volumeControl);
+      if (masterGain) masterGain.gain.setTargetAtTime(Number(volumeControl.value) / 100, audioContext.currentTime, 0.02);
+    });
+
+    bassControl.addEventListener("input", () => {
+      bassValue.value = `${bassControl.value} dB`;
+      updateRangeProgress(bassControl);
+      if (bassFilter) bassFilter.gain.setTargetAtTime(Number(bassControl.value), audioContext.currentTime, 0.02);
+    });
+
+    for (const sound of sounds) {
+      const button = document.createElement("button");
+      button.className = "sound-button";
+      button.type = "button";
+      button.style.setProperty("--accent", sound.accent);
+      button.setAttribute("aria-label", sound.title);
+      button.innerHTML = `
+        <span class="button-icon">${playIcon}</span>
+        <span class="button-label">${sound.title}</span>
+      `;
+
+      button.addEventListener("click", () => {
+        stopCurrentPlayback();
+        button.classList.remove("clicked");
+        void button.offsetWidth;
+        button.classList.add("clicked");
+
+        const audio = new Audio(`Assets/Sounds/${sound.file}`);
+        const playback = { audio, button, source: null };
+        currentPlayback = playback;
+
+        const cleanup = () => {
+          if (currentPlayback === playback) currentPlayback = undefined;
+          button.classList.remove("playing");
+          playback.source?.disconnect();
+        };
+        button.classList.add("playing");
+
+        audio.addEventListener("ended", cleanup, { once: true });
+        audio.addEventListener("error", cleanup, { once: true });
+
+        try {
+          initializeAudio();
+          playback.source = audioContext.createMediaElementSource(audio);
+          playback.source.connect(bassFilter);
+          audioContext.resume()
+            .then(() => currentPlayback === playback ? audio.play() : undefined)
+            .catch((error) => {
+              cleanup();
+              console.error("Audio playback failed:", error);
+            });
+        } catch (error) {
+          cleanup();
+          console.error("Audio setup failed:", error);
+        }
+      });
+
+      grid.appendChild(button);
+    }
+  </script>
+</body>
+</html>
